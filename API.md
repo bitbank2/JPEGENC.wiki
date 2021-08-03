@@ -49,8 +49,13 @@ The image is encoded in what are called "Minimum Coded Units" from the top left 
 <br>
 The image pointer is calculated to be the upper left corner of each MCU, along with the pitch (bytes per line) of the source image. The JPEGENCODE structure contains the MCU size (8x8 or 16x16 if subsampling the color) and the current x,y of the MCU to be encoded. This x,y coordinate is updated by the `addMCU()` function each time you call it. The return value should be JPEG_SUCCESS for each call unless you try to go past the end of the image (call it too many times) or run out of memory (if using an output buffer instead of file I/O).<br>
 <br>
+
 **int close()**<br>
 Writes the final data to the file and closes it (in the case of file I/O callbacks). The return value is the total size of the output file in bytes.<br>
+<br>
+
+**int getLastError()**<br>
+Returns the last error that occurred.<br>
 <br>
 
 ## The Callback Functions
@@ -77,7 +82,7 @@ void JPEGCloseFile(JPEGFILE *pFile)
 
 The trick to making it all work is just to use `static_cast` to convert the `void *` into whatever class you need to access files.<br>
 <br>
-See the encode_jpg_to_sd example sketche for how to implement the other callback functions.<br>
+See the encode_jpg_to_sd example sketch for how to implement the other callback functions.<br>
 
 
 
