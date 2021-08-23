@@ -32,7 +32,7 @@ iWidth - image width in pixels<br>
 iHeight - image height in pixels<br>
 ucPixelType - one of JPEG_PIXEL_GRAYSCALE, JPEG_PIXEL_RGB565, JPEG_PIXEL_RGB888, or JPEG_PIXEL_ARGB8888<br>
 ucSubSample - one of JPEG_SUBSAMPLE_444 (none) or JPEG_SUBSAMPLE_420 (2:1 color subsampling)<br>
-ucQFactor - the quality level has 4 options: JPEG_QUALITY_BEST, JPEG_QUALITY_HIGH, JPEG_QUALITY_MED and JPEG_QUALITY_LOW<br>
+ucQFactor - the quality level has 4 options: JPEG_Q_BEST, JPEG_Q_HIGH, JPEG_Q_MED and JPEG_Q_LOW<br>
 <br>
 **int addMCU(JPEGENCODE *pEncode, uint8_t *pPixels, int iPitch)**<br>
 The image is encoded in what are called "Minimum Coded Units" from the top left down to the bottom right. I decided to make it a "push" design instead of pull. This way you can prepare the image data on the fly and push it to the encoder when you're ready. A common use case will be to have a full image ready to encode and just call `addMCU()` in a loop, passing it a pointer to the current MCU pixels for each call. Below is an example:<br>
