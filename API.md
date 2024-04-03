@@ -1,28 +1,29 @@
 ## Public API
-The JPEG class exposes a few methods detailed below. The more challenging part of using it is when you're using a new type of media/file and/or display and need to write your own callback functions. Those are documented below the API section.<br>
+The JPEGEnc class exposes a few methods detailed below. The more challenging part of using it is when you're using a new type of media/file and/or display and need to write your own callback functions. Those are documented below the API section.<br>
 
-This is the entire class definition for JPEG:<br>
+This is the entire class definition for JPEGEnc:<br>
 
 ```C
-class JPEG
+class JPEGEnc
 {
   public:
-    int open(const char *szFilename, JPEG_OPEN_CALLBACK *pfnOpen, JPEG_CLOSE_CALLBACK *pfnClose, JPEG_READ_CALLBACK *pfnRead, JPEG_WRITE_CALLBACK *pfnWrite, JPEG_SEEK_CALLBACK *pfnSeek);
+    int open(const char *szFilename, JPEGE_OPEN_CALLBACK *pfnOpen, JPEGE_CLOSE_CALLBACK *pfnClose, JPEGE_READ_CALLBACK *pfnRead, JPEGE_WRITE_CALLBACK *pfnWrite, JPEGE_SEEK_CALLBACK *pfnSeek);
     int open(uint8_t *pOutput, int iBufferSize);
     int close();
     int encodeBegin(JPEGENCODE *pEncode, int iWidth, int iHeight, uint8_t ucPixelType, uint8_t ucSubSample, uint8_t ucQFactor);
     int addMCU(JPEGENCODE *pEncode, uint8_t *pPixels, int iPitch);
+    int addFrame(JPEGENCODE *pEncode, uint8_t *pPixels, int iPitch);
     int getLastError();
 
   private:
-    JPEGIMAGE _jpeg;
+    JPEGE_IMAGE _jpeg;
 };
 ```
 
 The class is basically a C++ wrapper of C code which does all of the actual work. The JPEGIMAGE structure is kept private, but is passed as a pointer to the 'worker' functions. This makes it easy to lift out the C code if you want to use it in a pure C project. Here are details of each method:<br>
 <br>
 **int open()**<br>
-There are two versions of the open method - one for images to compress to RAM and another for incrementally writing the output to a file. All return 0 (JPEG_SUCCESS) for success, non-0 for failure (see error codes). The success or failure depends on the file successfully opening in write mode. Once this function returns successfully, you can set the image parameters with `encodeBegin()` and then start feeding it image data with `addMCU()`.<br><br>
+There are two versions of the open method - one for images to compress to RAM and another for incrementally writing the output to a file. All return 0 (JPEGE_SUCCESS) for success, non-0 for failure (see error codes). The success or failure depends on the file successfully opening in write mode. Once this function returns successfully, you can set the image parameters with `encodeBegin()` and then start feeding it image data with `addMCU()` or `addFrame()`.<br><br>
 **int close()**<br>
 Once all of the image data has been passed with addMCU(), call this to finalize the compressed data and close the file (if using callbacks).<br>
 <br>
@@ -46,12 +47,11 @@ The image is encoded in what are called "Minimum Coded Units" from the top left 
       iDataSize = jpg.close();
    }
 ```
-<br>
 The image pointer is calculated to be the upper left corner of each MCU, along with the pitch (bytes per line) of the source image. The JPEGENCODE structure contains the MCU size (8x8 or 16x16 if subsampling the color) and the current x,y of the MCU to be encoded. This x,y coordinate is updated by the `addMCU()` function each time you call it. The return value should be JPEG_SUCCESS for each call unless you try to go past the end of the image (call it too many times) or run out of memory (if using an output buffer instead of file I/O).<br>
 <br>
 
-**int close()**<br>
-Writes the final data to the file and closes it (in the case of file I/O callbacks). The return value is the total size of the output file in bytes.<br>
+**int addFrame(JPEGENCODE *pEncode, uint8_t *pPixels, int iPitch)**<br>
+If you have the entire frame in memory, JPEGEnc can compress it with a single function call. The iPitch parameter is the number of bytes per line of source image<br>
 <br>
 
 **int getLastError()**<br>
